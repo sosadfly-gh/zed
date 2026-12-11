@@ -556,7 +556,15 @@ impl TableView {
         let group_name = SharedString::from(format!("table-col-header-{}", col_idx.get()));
 
         let colors = cx.theme().colors();
-        let base_bg = colors.editor_background;
+        let base_bg = if self.active_search_cell
+            == Some(crate::search::CellMatch {
+                row: None,
+                col: col_idx,
+            }) {
+            colors.search_active_match_background
+        } else {
+            colors.editor_background
+        };
         let grad_width_hovered = px(100.);
         let grad_width = if always_show_buttons {
             grad_width_hovered
@@ -564,6 +572,7 @@ impl TableView {
             px(20.)
         };
         h_flex()
+            .bg(base_bg)
             .group(group_name.clone())
             .relative()
             .overflow_hidden()

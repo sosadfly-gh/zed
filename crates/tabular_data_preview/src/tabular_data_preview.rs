@@ -12,6 +12,7 @@ pub use crate::table_view::{CellSelection, PerformanceMetrics, TableView};
 
 mod parser;
 mod renderer;
+mod search;
 mod settings;
 mod table_data_engine;
 mod table_view;
@@ -74,6 +75,7 @@ pub struct TabularDataPreviewPane {
     /// Forwards the table's notifications so observers of this pane (e.g. `cx.condition` in
     /// tests, or anything watching for the mapping/list-state to settle) see them too.
     _table_subscription: gpui::Subscription,
+    _search_subscription: gpui::Subscription,
 }
 
 pub fn init(cx: &mut App) {
@@ -176,6 +178,13 @@ impl TabularDataPreviewPane {
             let table = cx.new(|cx| TableView::new(window, cx));
             let table_subscription = cx.observe(&table, |_, _, cx| cx.notify());
 
+            let search_subscription = cx.subscribe(
+                &table,
+                |_, _, event: &workspace::searchable::SearchEvent, cx| {
+                    cx.emit(event.clone());
+                },
+            );
+
             let mut view = TabularDataPreviewPane {
                 active_editor_state: EditorState {
                     editor: editor.clone(),
@@ -187,6 +196,7 @@ impl TabularDataPreviewPane {
                 parse_error: None,
                 last_parse_end_time: None,
                 _table_subscription: table_subscription,
+                _search_subscription: search_subscription,
             };
 
             view.parse_from_active_editor(false, cx);
@@ -240,6 +250,14 @@ impl EventEmitter<()> for TabularDataPreviewPane {}
 
 impl Item for TabularDataPreviewPane {
     type Event = ();
+
+    fn as_searchable(
+        &self,
+        handle: &Entity<Self>,
+        _: &App,
+    ) -> Option<Box<dyn workspace::searchable::SearchableItemHandle>> {
+        Some(Box::new(handle.clone()))
+    }
 
     fn tab_icon(&self, _window: &Window, _cx: &App) -> Option<Icon> {
         Some(Icon::new(IconName::Table))
