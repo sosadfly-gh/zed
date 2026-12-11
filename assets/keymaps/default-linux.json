@@ -1693,6 +1693,7 @@
   {
     "context": "TableView",
     "bindings": {
+      "ctrl-f": "buffer_search::Deploy",
       "up": ["tabular_data::MoveFocusedCell", { "direction": "up" }],
       "down": ["tabular_data::MoveFocusedCell", { "direction": "down" }],
       "left": ["tabular_data::MoveFocusedCell", { "direction": "left" }],

@@ -136,7 +136,13 @@ impl TableView {
                 .as_ref()
                 .is_some_and(|selection| selection.focus == data_cell_id);
 
-            let cell_bg = if is_focus_cell {
+            let cell_bg = if this.active_search_cell
+                == Some(crate::search::CellMatch {
+                    row: Some(display_row),
+                    col,
+                }) {
+                Some(cx.theme().colors().search_active_match_background)
+            } else if is_focus_cell {
                 Some(cx.theme().colors().element_selected)
             } else if is_in_selection {
                 Some(cx.theme().colors().element_hover)

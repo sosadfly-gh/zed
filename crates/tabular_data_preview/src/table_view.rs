@@ -125,6 +125,7 @@ pub struct TableView {
     pub(crate) is_loading: bool,
     /// The keyboard navigation cursor. `None` until the user first navigates.
     pub(crate) selection: Option<CellSelection>,
+    pub(crate) active_search_cell: Option<crate::search::CellMatch>,
 }
 
 impl TableView {
@@ -156,6 +157,7 @@ impl TableView {
             row_height,
             is_loading: false,
             selection: None,
+            active_search_cell: None,
         }
     }
 
@@ -237,6 +239,7 @@ impl TableView {
 
             this.update(cx, |view, cx| {
                 view.engine.set_d2d_mapping(mapping);
+                cx.emit(workspace::searchable::SearchEvent::MatchesInvalidated);
                 let visible_rows = view.engine.d2d_mapping().visible_row_count();
                 // Uses the row height measured on the last render. Cheaper than a full
                 // `.measure_all()` pass; exact row heights are re-measured on scrolling.

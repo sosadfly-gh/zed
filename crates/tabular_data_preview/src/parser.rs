@@ -78,6 +78,7 @@ impl TabularDataPreviewPane {
     ) {
         let editor = self.active_editor_state.editor.clone();
         self.is_parsing = true;
+        cx.emit(workspace::searchable::SearchEvent::MatchesInvalidated);
         self.table
             .update(cx, |table, cx| table.set_loading(true, cx));
         self.parsing_task = Some(self.parse_in_background(wait_for_debounce, editor, cx));
